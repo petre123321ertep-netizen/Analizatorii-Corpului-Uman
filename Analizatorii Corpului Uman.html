@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Analizatorii Corpului Uman - Proiect Final</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sidebar-width: 310px;
+            /* Culoarea fundalului a fost modificată în albastru pal conform cerinței */
+            --bg-pale-blue: #e3f2fd; 
+            --accent-blue: #3b82f6;
+            --dark-navy: #1e293b;
+            --white: #ffffff;
+            --text-color: #334155;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-pale-blue);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* SIDEBAR PROFESIONAL */
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--dark-navy);
+            color: white;
+            position: fixed;
+            left: 0; top: 0;
+            padding: 40px 25px;
+            box-sizing: border-box;
+            z-index: 1000;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 10px 0 30px rgba(0,0,0,0.1);
+        }
+
+        #sidebar h2 { 
+            font-family: 'Fredoka', sans-serif; 
+            font-size: 1.8rem; 
+            color: #60a5fa; 
+            text-align: center; 
+            margin-bottom: 40px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 20px;
+        }
+
+        #sidebar nav a {
+            display: flex; align-items: center; color: #94a3b8; text-decoration: none;
+            padding: 14px 18px; margin: 10px 0; border-radius: 12px;
+            cursor: pointer; transition: 0.3s; font-weight: 500;
+        }
+
+        #sidebar nav a:hover, #sidebar nav a.active {
+            background: rgba(255,255,255,0.1); color: white; transform: translateX(8px);
+        }
+
+        #sidebar nav a.active { background: var(--accent-blue); box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4); }
+
+        /* BUTON TOGGLE (Săgeată) */
+        #toggle-btn {
+            position: fixed;
+            left: var(--sidebar-width);
+            top: 50%;
+            transform: translateY(-50%);
+            width: 35px; height: 70px;
+            background: var(--accent-blue);
+            color: white;
+            border-radius: 0 15px 15px 0;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 1100;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            transition: all 0.4s ease;
+        }
+
+        /* LOGICĂ COLLAPSE */
+        body.collapsed #sidebar { transform: translateX(-100%); }
+        body.collapsed #toggle-btn { left: 0; }
+        body.collapsed #main-wrapper { margin-left: 0; width: 100%; }
+
+        /* WRAPPER CONȚINUT */
+        #main-wrapper {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            transition: all 0.4s ease;
+            position: relative;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        /* PAGINĂ ȘI BLUR STABIL */
+        .page {
+            display: none;
+            max-width: 1100px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 60px;
+            border-radius: 35px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+        }
+
+        .page.active { 
+            display: block; 
+            animation: fadeIn 0.6s ease-out; 
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        h1 { font-family: 'Fredoka', sans-serif; font-size: 3.5rem; color: var(--dark-navy); margin-bottom: 5px; }
+        .subtitle { color: #64748b; font-size: 1.1rem; margin-bottom: 40px; border-bottom: 2px solid #f1f5f9; padding-bottom: 20px; }
+
+        h3 { color: var(--accent-blue); font-size: 1.6rem; margin-top: 40px; }
+
+        /* LAYOUT ARTICOL */
+        .content-grid { display: flow-root; margin: 30px 0; }
+        .img-float {
+            width: 480px; border-radius: 25px; margin: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            transition: 0.4s;
+        }
+        .img-float:hover { transform: scale(1.02); }
+        .right { float: right; margin-left: 40px; }
+        .left { float: left; margin-right: 40px; }
+
+        .text-content { font-size: 1.15rem; line-height: 2; text-align: justify; }
+
+        /* ELEMENTE SPECIALE */
+        .fact-card {
+            background: #f8fafc; border-left: 6px solid var(--accent-blue);
+            padding: 25px; border-radius: 0 20px 20px 0; margin: 30px 0;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin: 30px 0; border-radius: 15px; overflow: hidden; }
+        th, td { padding: 16px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+        th { background: #f1f5f9; font-weight: 600; color: var(--dark-navy); }
+
+        footer { text-align: center; margin-top: 50px; color: #94a3b8; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div id="toggle-btn" onclick="toggleSidebar()"> ◀ </div>
+
+<aside id="sidebar">
+    <h2>🧬 Proiect Bio</h2>
+    <nav>
+        <a onclick="showPage('intro')" class="active">🏠 Prezentare Generală</a>
+        <a onclick="showPage('vizual')">👁️ Analizatorul Vizual</a>
+        <a onclick="showPage('auditiv')">👂 Analizatorul Auditiv</a>
+        <a onclick="showPage('olfactiv')">👃👅 Analizatorii Chimici</a>
+        <a onclick="showPage('tactil')">✋ Analizatorul Cutanat</a>
+        <a onclick="showPage('biblio')">📚 Bibliografie</a>
+    </nav>
+</aside>
+
+<div id="main-wrapper">
+
+    <div id="intro" class="page active">
+        <h1>Analizatorii Corpului Uman</h1>
+        <p class="subtitle">Realizat de: <b>Șerbănescu Armando Petrișor</b> | Clasa a XII-a</p>
+        <div class="text-content">
+            <p>Analizatorii reprezintă sisteme funcționale extrem de complexe care permit organismului uman să prelucreze informații din mediul înconjurător și să genereze senzații conștiente. Fără aceștia, creierul nostru ar fi izolat de realitatea exterioară.</p>
+            
+            <h3>Structura tripartită a oricărui analizator:</h3>
+            <div class="fact-card">
+                <ol>
+                    <li><b>Segmentul Periferic (Receptorul):</b> Celule specializate care convertesc energia stimulului (lumină, presiune, sunet) în energie electrică (impuls nervos).</li>
+                    <li><b>Segmentul Intermediar (Calea de conducere):</b> Format din căi nervoase ascendente care fac releu în talamus (cu excepția mirosului).</li>
+                    <li><b>Segmentul Central:</b> Aria specifică din cortexul cerebral unde are loc transformarea impulsului nervos în senzație specifică.</li>
+                </ol>
+            </div>
+            <p>Prin integrarea constantă a acestor informații, organismul își menține homeostazia și se adaptează la schimbările bruște ale mediului.</p>
+        </div>
+    </div>
+
+    <div id="vizual" class="page">
+        <h1>👁️ Analizatorul Vizual</h1>
+        <div class="content-grid">
+            <img src="vizual.jpg" class="img-float right" alt="Structura Ochiului">
+            <div class="text-content">
+                <h3>Anatomie și Fiziologie Avansată</h3>
+                <p>Ochiul captează stimulii luminoși prin aparatul optic (cornee, umoare apoasă, cristalin, corp vitros). Cel mai important proces este <b>acomodarea</b>, realizată de cristalin, care își schimbă curbura pentru a focaliza imaginea pe retină.</p>
+                
+                <p><b>Retina</b> conține 10 straturi și două tipuri de celule fotoreceptoare cruciale:</p>
+                <ul>
+                    <li><b>Celulele cu bastonaș (125 mil.):</b> Conțin rodopsină. Sunt foarte sensibile la lumină slabă, asigurând vederea scotopică (nocturnă, în nuanțe de gri).</li>
+                    <li><b>Celulele cu con (7 mil.):</b> Conțin iodopsină. Sunt responsabile pentru vederea fotopică (diurnă) și percepția culorilor (roșu, verde, albastru).</li>
+                </ul>
+                
+                <h3>Calea Optică</h3>
+                <p>Impulsul nervos pleacă prin nervul optic, trece prin <i>chiasma optică</i> și ajunge la talamus, apoi în lobul occipital (aria 17), unde imaginea este „procesată” și redată corect.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="auditiv" class="page">
+        <h1>👂 Analizatorul Auditiv & Vestibular</h1>
+        <div class="content-grid">
+            <img src="auditiv.jpg" class="img-float left" alt="Urechea Interna">
+            <div class="text-content">
+                <h3>Mecanismul de transformare a sunetului</h3>
+                <p>Urechea umană detectează sunete între 20 Hz și 20.000 Hz. Sunetul vibrează timpanul, vibrație transmisă prin ciocan, nicovală și scăriță la fereastra ovală a urechii interne.</p>
+                
+                <p><b>Organul Corti:</b> Situat în cohlee (melcul membranos), acesta este adevăratul receptor. Celulele ciliate se mișcă sub presiunea endolimfei și ating membrana tectoria, declanșând potențialul de acțiune.</p>
+                
+                <h3>Echilibrul (Analizatorul Vestibular)</h3>
+                <p>Urechea internă conține și receptorii pentru echilibru: în utriculă și saculă (pentru echilibru static) și în canalele semicirculare (pentru mișcări de rotație). Otolitele (mici cristale de calciu) sunt esențiale pentru detectarea gravitației.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="olfactiv" class="page">
+        <h1>👃👅 Analizatorii Chimici</h1>
+        <div class="content-grid">
+            <img src="olfactiv.jpg" class="img-float right" alt="Limba si Nas">
+            <div class="text-content">
+                <h3>Mirosul (Simțul Olfactiv)</h3>
+                <p>Receptorii olfactivi sunt neuroni bipolari situați în mucoasa olfactivă superioară. Aceștia trimit semnale direct la sistemul limbic și lobul temporal. Este singurul analizator care nu face releu în talamus.</p>
+                
+                <h3>Gustul (Simțul Gustativ)</h3>
+                <p>Receptorii sunt mugurii gustativi grupați în papile (caliciforme, fungiforme, foliate). Substanțele chimice sapide sunt detectate și transmise lobului parietal.</p>
+                
+                <table>
+                    <tr><th>Tip Gust</th><th>Stimul</th><th>Localizare pe limbă</th></tr>
+                    <tr><td>Dulce</td><td>Glucoză, Zaharoză</td><td>Vârful limbii</td></tr>
+                    <tr><td>Sărat</td><td>Ionii de Sodiu (NaCl)</td><td>Laturile anterioare</td></tr>
+                    <tr><td>Acru</td><td>Ionii de Hidrogen (Acizi)</td><td>Laturile posterioare</td></tr>
+                    <tr><td>Amar</td><td>Alcaloizi (Cafeină)</td><td>Baza limbii (V-ul lingual)</td></tr>
+                    <tr><td>Umami</td><td>Glutamat de sodiu</td><td>Toată suprafața</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="tactil" class="page">
+        <h1>✋ Analizatorul Cutanat (Pielea)</h1>
+        <div class="content-grid">
+            <img src="tactil.jpg" class="img-float left" alt="Piele">
+            <div class="text-content">
+                <h3>Receptorii Specializați din Piele</h3>
+                <p>Pielea este cel mai mare organ senzorial, detectând atingeri mecanice, variații termice și stimuli dureroși (nocicepție).</p>
+                <ul>
+                    <li><b>Corpusculii Pacini:</b> Detectează presiuni puternice și vibrații rapide.</li>
+                    <li><b>Corpusculii Meissner:</b> Specializați pentru atingeri fine și texturi.</li>
+                    <li><b>Corpusculii Krause (Rece) și Ruffini (Cald):</b> Asigură termorecepția.</li>
+                    <li><b>Terminații nervoase libere:</b> Detectează durerea și ne avertizează asupra pericolelor.</li>
+                </ul>
+                <div class="fact-card">
+                    <b>Homunculusul senzitiv:</b> Zonele corpului cu cea mai mare sensibilitate (mâini, față) ocupă cele mai mari suprafețe în cortexul somatosenzorial din lobul parietal.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="biblio" class="page">
+        <h1>📚 Bibliografie & Resurse</h1>
+        <div class="text-content">
+            <p>Acest proiect a fost documentat folosind următoarele surse academice:</p>
+            <div class="fact-card">
+                <ul>
+                    <li><b>Manual de Biologie, clasa a XI-a</b>, Editura Corint - Autori: Cezar Th. Niculescu, Radu Carmaciu (Sursa principală).</li>
+                    <li><b>Atlas de Anatomie a Omului</b> - Frank H. Netter, MD.</li>
+                    <li><b>Fiziologia Omului</b> - Manual de pregătire pentru facultatea de medicină (Guyton & Hall).</li>
+                    <li>Informații digitale: Britannica Academic și platforma Scientia.ro.</li>
+                </ul>
+            </div>
+            <p style="text-align: center; margin-top: 50px; font-weight: bold;">© 2024 Proiect realizat de Șerbănescu Armando Petrișor</p>
+        </div>
+    </div>
+
+    <footer>Analizatorii Corpului Uman - Disciplina Biologie</footer>
+</div>
+
+<script>
+    // Functie ascundere sidebar (Toggle)
+    function toggleSidebar() {
+        document.body.classList.toggle("collapsed");
+        const btn = document.getElementById("toggle-btn");
+        btn.innerHTML = document.body.classList.contains("collapsed") ? "▶" : "◀";
+    }
+
+    // Navigatie instanta cu efect de blur la randare (fara bug-uri)
+    function showPage(id) {
+        // Elimina activ de peste tot
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        document.querySelectorAll("#sidebar nav a").forEach(a => a.classList.remove("active"));
+        
+        // Activeaza pagina si linkul corect
+        const targetPage = document.getElementById(id);
+        targetPage.classList.add("active");
+        
+        // Daca apelul vine din click (event exista)
+        if(window.event) {
+            window.event.currentTarget.classList.add("active");
+        }
+
+        // Scroll lin la inceput
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+</script>
+
+</body>
+</html>
